@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>WEBHOOKGUY</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #0d0d1a;
+    color: #fff;
+    min-height: 100vh;
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 2.5rem;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(13,13,26,0.85);
+    backdrop-filter: blur(8px);
+  }
+
+  .nav-logo {
+    font-size: 1.2rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #ff4fa3, #a855f7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 1px;
+  }
+
+  .nav-links { display: flex; align-items: center; gap: 0.5rem; }
+
+  .nav-links a {
+    text-decoration: none;
+    color: #ccc;
+    font-size: 0.95rem;
+    padding: 0.45rem 1.2rem;
+    border-radius: 999px;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .nav-links a.active {
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    color: #fff;
+  }
+
+  .nav-links a:hover:not(.active) { color: #fff; }
+
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(168,85,247,0.35) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -60%);
+    pointer-events: none;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(236,72,153,0.2) 0%, transparent 70%);
+    top: 60%; left: 55%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 999px;
+    padding: 0.4rem 1.1rem;
+    font-size: 0.85rem;
+    color: #ccc;
+    margin-bottom: 1.8rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 6px #4ade80;
+  }
+
+  .hero-title {
+    font-size: clamp(3rem, 10vw, 6rem);
+    font-weight: 900;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, #ff4fa3 0%, #a855f7 50%, #60a5fa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 1.2rem;
+  }
+
+  .hero-desc {
+    font-size: 1.05rem;
+    color: #aaa;
+    max-width: 520px;
+    line-height: 1.7;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 2.2rem;
+  }
+
+  .hero-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, #ec4899, #a855f7);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 0.85rem 2.4rem;
+    border-radius: 999px;
+    text-decoration: none;
+    position: relative;
+    z-index: 1;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .hero-btn:hover { opacity: 0.88; transform: translateY(-2px); }
+
+  #commands {
+    padding: 5rem 2rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .section-title {
+    font-size: 2rem;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(90deg, #ff4fa3, #a855f7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .section-sub { text-align: center; color: #888; font-size: 0.95rem; margin-bottom: 2.5rem; }
+
+  .cmd-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+
+  .cmd-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 1.3rem 1.5rem;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .cmd-card:hover {
+    border-color: rgba(168,85,247,0.5);
+    background: rgba(168,85,247,0.07);
+  }
+
+  .cmd-name { font-family: monospace; font-size: 1rem; font-weight: 700; color: #e879f9; margin-bottom: 0.4rem; }
+  .cmd-desc { font-size: 0.88rem; color: #999; line-height: 1.55; }
+
+  .cmd-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-top: 0.65rem;
+    font-weight: 600;
+  }
+
+  .tag-public { background: rgba(74,222,128,0.12); color: #4ade80; }
+  .tag-private { background: rgba(148,163,184,0.1); color: #94a3b8; }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: #555;
+    font-size: 0.82rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">WEBHOOKGUY</div>
+  <div class="nav-links">
+    <a href="#" class="active">Home</a>
+    <a href="#commands">Commands</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="status-badge">
+    <span class="status-dot"></span>
+    Bot is Online
+  </div>
+  <h1 class="hero-title">WEBHOOKGUY</h1>
+  <p class="hero-desc">Don't let the name fool you — WEBHOOKGUY is all about fun. Games, memes, trivia and more — zero webhooks involved.</p>
+  <a href="#commands" class="hero-btn">View Commands ↓</a>
+</section>
+
+<section id="commands">
+  <div class="section-title">Commands</div>
+  <div class="section-sub">Everything the bot can do</div>
+  <div class="cmd-grid">
+
+    <div class="cmd-card">
+      <div class="cmd-name">/discord</div>
+      <div class="cmd-desc">Get an invite link to our Discord server.</div>
+      <span class="cmd-tag tag-private">private</span>
+    </div>
+
+    <div class="cmd-card">
+      <div class="cmd-name">/fly</div>
+      <div class="cmd-desc">Sends a fun flying GIF in the channel.</div>
+      <span class="cmd-tag tag-public">public</span>
+    </div>
+
+    <div class="cmd-card">
+      <div class="cmd-name">/steamtools</div>
+      <div class="cmd-desc">Returns a link to the Steam Tools website.</div>
+      <span class="cmd-tag tag-private">private</span>
+    </div>
+
+    <div class="cmd-card">
+      <div class="cmd-name">/say</div>
+      <div class="cmd-desc">Make the bot say any message. Filtered for bad words.</div>
+      <span class="cmd-tag tag-public">public</span>
+    </div>
+
+    <div class="cmd-card">
+      <div class="cmd-name">/lua</div>
+      <div class="cmd-desc">Download a ZIP file by providing an App ID.</div>
+      <span class="cmd-tag tag-public">public</span>
+    </div>
+
+    <div class="cmd-card">
+      <div class="cmd-name">/loveme</div>
+      <div class="cmd-desc">Receive some love 💕</div>
+      <span class="cmd-tag tag-public">public</span>
+    </div>
+
+    <div class="cmd-card">
+      <div class="cmd-name">/help</div>
+      <div class="cmd-desc">Shows a list of all available commands.</div>
+      <span class="cmd-tag tag-private">private</span>
+    </div>
+
+  </div>
+</section>
+
+<footer>WEBHOOKGUY &copy; 2026</footer>
+
+</body>
+</html>
